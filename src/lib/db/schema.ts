@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
 // Toutes les tables du projet sont definies ici. Drizzle reste proche du SQL :
 // chaque appel correspond a une contrainte de colonne.
@@ -37,3 +37,28 @@ export const feeds = pgTable("feeds", {
 
 export type Feed = typeof feeds.$inferSelect;
 export type NewFeed = typeof feeds.$inferInsert;
+
+// Table de jonction : une relation plusieurs-a-plusieurs entre utilisateurs et
+// flux. Creer une ligne, c'est suivre un flux ; la supprimer, c'est s'en
+// desabonner.
+export const feedFollows = pgTable(
+  "feed_follows",
+  {
+    id: uuid("id").primaryKey().defaultRandom().notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    feedId: uuid("feed_id")
+      .notNull()
+      .references(() => feeds.id, { onDelete: "cascade" }),
+  },
+  // Contrainte d'unicite sur la paire : on ne veut pas de doublon d'abonnement.
+  (table) => [unique("feed_follows_user_feed_unique").on(table.userId, table.feedId)],
+);
+
+export type FeedFollow = typeof feedFollows.$inferSelect;

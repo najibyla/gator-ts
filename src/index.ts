@@ -1,10 +1,17 @@
 import {
   type CommandsRegistry,
+  middlewareLoggedIn,
   registerCommand,
   runCommand,
 } from "./commands.js";
 import { handlerAgg } from "./commands/agg.js";
-import { handlerAddFeed, handlerFeeds } from "./commands/feeds.js";
+import {
+  handlerAddFeed,
+  handlerFeeds,
+  handlerFollow,
+  handlerFollowing,
+  handlerUnfollow,
+} from "./commands/feeds.js";
 import {
   handlerLogin,
   handlerRegister,
@@ -19,8 +26,15 @@ async function main() {
   registerCommand(registry, "reset", handlerReset);
   registerCommand(registry, "users", handlerUsers);
   registerCommand(registry, "agg", handlerAgg);
-  registerCommand(registry, "addfeed", handlerAddFeed);
+  registerCommand(registry, "addfeed", middlewareLoggedIn(handlerAddFeed));
   registerCommand(registry, "feeds", handlerFeeds);
+  registerCommand(registry, "follow", middlewareLoggedIn(handlerFollow));
+  registerCommand(
+    registry,
+    "following",
+    middlewareLoggedIn(handlerFollowing),
+  );
+  registerCommand(registry, "unfollow", middlewareLoggedIn(handlerUnfollow));
 
   // process.argv commence par l'executable Node et le chemin du script : les
   // deux premieres entrees ne nous concernent pas.

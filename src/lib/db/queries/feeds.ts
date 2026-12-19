@@ -23,3 +23,10 @@ export async function getFeedsWithUsers() {
     .from(feeds)
     .innerJoin(users, eq(feeds.userId, users.id));
 }
+
+// Recherche d'un flux par son URL : c'est l'URL qu'un utilisateur connait,
+// pas l'identifiant interne.
+export async function getFeedByURL(url: string) {
+  const [result] = await db.select().from(feeds).where(eq(feeds.url, url));
+  return result;
+}
