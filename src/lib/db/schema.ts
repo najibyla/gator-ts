@@ -16,3 +16,24 @@ export const users = pgTable("users", {
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+
+export const feeds = pgTable("feeds", {
+  id: uuid("id").primaryKey().defaultRandom().notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+  name: text("name").notNull(),
+  // Unique : on ne veut pas telecharger deux fois les memes articles.
+  url: text("url").notNull().unique(),
+  // ON DELETE CASCADE : supprimer un utilisateur supprime ses flux, plutot que
+  // de laisser des lignes orphelines. C'est aussi ce qui fait que la commande
+  // reset vide les flux en meme temps que les utilisateurs.
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+});
+
+export type Feed = typeof feeds.$inferSelect;
+export type NewFeed = typeof feeds.$inferInsert;
