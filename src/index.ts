@@ -3,11 +3,19 @@ import {
   registerCommand,
   runCommand,
 } from "./commands.js";
-import { handlerLogin } from "./handlers.js";
+import {
+  handlerLogin,
+  handlerRegister,
+  handlerReset,
+  handlerUsers,
+} from "./commands/users.js";
 
-function main() {
+async function main() {
   const registry: CommandsRegistry = {};
   registerCommand(registry, "login", handlerLogin);
+  registerCommand(registry, "register", handlerRegister);
+  registerCommand(registry, "reset", handlerReset);
+  registerCommand(registry, "users", handlerUsers);
 
   // process.argv commence par l'executable Node et le chemin du script : les
   // deux premieres entrees ne nous concernent pas.
@@ -19,11 +27,15 @@ function main() {
 
   const [cmdName, ...cmdArgs] = args;
   try {
-    runCommand(registry, cmdName!, ...cmdArgs);
+    await runCommand(registry, cmdName!, ...cmdArgs);
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
     process.exit(1);
   }
+
+  // Le client Postgres garde ses connexions ouvertes : sans sortie explicite,
+  // le CLI resterait en attente apres avoir fini son travail.
+  process.exit(0);
 }
 
 main();
