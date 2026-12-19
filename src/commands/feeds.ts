@@ -8,6 +8,7 @@ import {
   getFeedByURL,
   getFeedsWithUsers,
 } from "../lib/db/queries/feeds.js";
+import { getPostsForUser } from "../lib/db/queries/posts.js";
 import type { Feed, User } from "../lib/db/schema.js";
 
 export async function handlerAddFeed(
@@ -108,4 +109,29 @@ export async function handlerUnfollow(
   }
 
   console.log(`${user.name} unfollowed ${url}`);
+}
+
+// Affiche les derniers articles des flux suivis. La limite est optionnelle.
+export async function handlerBrowse(
+  cmdName: string,
+  user: User,
+  ...args: string[]
+): Promise<void> {
+  let limit = 2;
+  if (args.length > 0) {
+    const parsed = Number(args[0]);
+    if (!Number.isInteger(parsed) || parsed <= 0) {
+      throw new Error(`usage: ${cmdName} [limit]`);
+    }
+    limit = parsed;
+  }
+
+  const userPosts = await getPostsForUser(user.id, limit);
+  for (const post of userPosts) {
+    console.log(`${post.publishedAt?.toLocaleString() ?? "unknown date"} from ${post.feedName}`);
+    console.log(`--- ${post.title} ---`);
+    console.log(`    ${post.description ?? ""}`);
+    console.log(`Link: ${post.url}`);
+    console.log("=====================================");
+  }
 }

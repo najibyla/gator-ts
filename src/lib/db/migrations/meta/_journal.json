@@ -22,6 +22,13 @@
       "when": 1797681393054,
       "tag": "0002_public_arachne",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797681900986,
+      "tag": "0003_lethal_kingpin",
+      "breakpoints": true
     }
   ]
 }

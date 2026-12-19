@@ -33,6 +33,9 @@ export const feeds = pgTable("feeds", {
   userId: uuid("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
+  // Nullable : null signifie « jamais recupere », ce que le tri NULLS FIRST
+  // fait passer en premier.
+  lastFetchedAt: timestamp("last_fetched_at"),
 });
 
 export type Feed = typeof feeds.$inferSelect;
@@ -62,3 +65,25 @@ export const feedFollows = pgTable(
 );
 
 export type FeedFollow = typeof feedFollows.$inferSelect;
+
+// Un article d'un flux. L'URL est unique : le meme article ne sera pas stocke
+// deux fois, meme si le scraper repasse sur le flux.
+export const posts = pgTable("posts", {
+  id: uuid("id").primaryKey().defaultRandom().notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+  title: text("title").notNull(),
+  url: text("url").notNull().unique(),
+  // Nullable : certains flux omettent la description ou la date.
+  description: text("description"),
+  publishedAt: timestamp("published_at"),
+  feedId: uuid("feed_id")
+    .notNull()
+    .references(() => feeds.id, { onDelete: "cascade" }),
+});
+
+export type Post = typeof posts.$inferSelect;
+export type NewPost = typeof posts.$inferInsert;

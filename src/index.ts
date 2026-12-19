@@ -10,6 +10,7 @@ import {
   handlerFeeds,
   handlerFollow,
   handlerFollowing,
+  handlerBrowse,
   handlerUnfollow,
 } from "./commands/feeds.js";
 import {
@@ -35,6 +36,7 @@ async function main() {
     middlewareLoggedIn(handlerFollowing),
   );
   registerCommand(registry, "unfollow", middlewareLoggedIn(handlerUnfollow));
+  registerCommand(registry, "browse", middlewareLoggedIn(handlerBrowse));
 
   // process.argv commence par l'executable Node et le chemin du script : les
   // deux premieres entrees ne nous concernent pas.
